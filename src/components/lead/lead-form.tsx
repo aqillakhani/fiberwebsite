@@ -30,7 +30,10 @@ export function LeadForm({ mode = "public", source, initialAddress }: LeadFormPr
     return <LeadConfirmation mode={mode} result={state.result} firstName={firstName} onNextDoor={state.reset} />;
   }
 
-  if (state.step === "details" && state.address) {
+  // Both the fiber form and the cable/wireless branch collect the same contact details; what differs is
+  // the promise on screen, the CTA, and the Meta event the submission reports. resultCopy already keys
+  // off the verdict, so one render path serves both without pretending fiber is on its way.
+  if ((state.step === "details" || state.step === "alternative") && state.address) {
     const result = resultCopy(state.serviceability, mode, state.address.street, copy);
     return (
       <div className="space-y-5" lang={language}>

@@ -5,7 +5,7 @@ import type { LeadFormMode } from "./use-lead-form";
 
 /** Honest wording for each lookup outcome. The map result is a hint; the homeowner still picks the provider they want. */
 
-export type ResultTone = "success" | "info" | "neutral";
+export type ResultTone = "success" | "info" | "warning" | "neutral";
 
 export interface ResultCopy {
   tone: ResultTone;
@@ -39,6 +39,14 @@ export function resultCopy(result: ServiceabilityResult | null, mode: LeadFormMo
     return mode === "rep"
       ? { tone: "success", headline: `LIKELY LIVE — ${isp}`, detail: "Neighboring homes are live; closer verifies on the call.", cta: REP_CTA }
       : { tone: "success", ...text.liveNearby(isp), cta: text.ctaPublic };
+  }
+  // Confirmed no fiber. Until now this fell through to the "no data" wording, which told a homeowner we
+  // would check every provider when we already knew the answer, and handed the rep a fiber lead for a
+  // house with no fiber.
+  if (status === "not_serviceable") {
+    return mode === "rep"
+      ? { tone: "warning", headline: "NO FIBER at this address", detail: "Confirmed not serviceable. Pitch cable or wireless; do not promise fiber.", cta: REP_CTA }
+      : { tone: "warning", ...text.notServiceable(street), cta: text.ctaAlternative };
   }
   if (status === "coming_soon") {
     return mode === "rep"

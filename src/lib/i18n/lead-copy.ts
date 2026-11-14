@@ -38,8 +38,10 @@ export interface LeadCopy {
     liveNearby: (isp: string) => ResultText;
     comingSoon: (isp: string) => ResultText;
     unknown: (street: string) => ResultText;
+    notServiceable: (street: string) => ResultText;
     ctaPublic: string;
     ctaComingSoon: string;
+    ctaAlternative: string;
   };
   contact: {
     providerLegend: string;
@@ -116,8 +118,13 @@ const EN: LeadCopy = {
       headline: `We'll check every provider at ${street}.`,
       detail: "Tell us which provider and speed you want. A specialist checks all of them by hand and calls you with the best offer.",
     }),
+    notServiceable: (street) => ({
+      headline: `No fiber at ${street} yet — but you still have options.`,
+      detail: "We checked the fiber networks at your address and none of them reach it yet. We can still get you a high-speed plan from a provider that does serve you — leave us your details and a specialist will bring you the best one.",
+    }),
     ctaPublic: "Get my best offer",
     ctaComingSoon: "Put me on the list",
+    ctaAlternative: "Show me my options",
   },
   contact: {
     providerLegend: "Which provider do you want?",
@@ -198,8 +205,13 @@ const ES: LeadCopy = {
       headline: `Revisaremos todos los proveedores en ${street}.`,
       detail: "Díganos qué proveedor y velocidad quiere. Un especialista los revisa todos a mano y le llama con la mejor oferta.",
     }),
+    notServiceable: (street) => ({
+      headline: `Todavía no hay fibra en ${street}, pero sí tiene opciones.`,
+      detail: "Revisamos las redes de fibra en su dirección y ninguna llega todavía. Aún podemos conseguirle un plan de alta velocidad con un proveedor que sí le da servicio: déjenos sus datos y un especialista le traerá la mejor oferta.",
+    }),
     ctaPublic: "Quiero mi mejor oferta",
     ctaComingSoon: "Anótenme en la lista",
+    ctaAlternative: "Ver mis opciones",
   },
   contact: {
     providerLegend: "¿Qué proveedor quiere?",

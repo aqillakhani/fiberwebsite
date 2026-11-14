@@ -11,9 +11,10 @@ import type { ServiceabilityResult } from "@/lib/serviceability/classify";
 import { parseCookieHeader } from "@/lib/attribution-cookies";
 import { isLanguage, LANGUAGE_COOKIE, LEAD_COPY, type Language } from "@/lib/i18n/lead-copy";
 import { enqueuePendingLead, isNetworkFailure } from "@/lib/leads/offline-queue";
+import { metaEventForStatus, routeForStatus, type LeadRoute } from "@/lib/leads/lead-route";
 import { LEAD_ISPS, leadSchema, type LeadInput, type LeadIsp } from "@/lib/validations/lead-schema";
 
-export type LeadFormStep = "address" | "details" | "done";
+export type LeadFormStep = "address" | "details" | "alternative" | "done";
 export type LeadFormMode = "public" | "rep";
 
 export interface ResolvedAddress {
@@ -38,6 +39,8 @@ export interface UseLeadFormOptions {
 
 export interface LeadFormState {
   step: LeadFormStep;
+  /** Which pitch the address earned: fiber, the cable/wireless alternative, or hand verification. */
+  route: LeadRoute;
   form: UseFormReturn<LeadInput>;
   address: ResolvedAddress | null;
   serviceability: ServiceabilityResult | null;
@@ -83,7 +86,9 @@ export function useLeadForm({ source, initialAddress, consentTextVersion }: UseL
       form.setValue("serviceabilityStatus", check?.status ?? "unknown");
       const suggested = toLeadIsp(check?.isp);
       if (suggested) form.setValue("ispDeclared", suggested);
-      setStep("details");
+      // The verdict picks the pitch. A confirmed no-fiber address goes to the cable/wireless branch
+      // instead of being walked through the fiber form and handed to a rep as a fiber lead.
+      setStep(routeForStatus(check?.status) === "alternative" ? "alternative" : "details");
     },
     [form]
   );
@@ -141,7 +146,13 @@ export function useLeadForm({ source, initialAddress, consentTextVersion }: UseL
       setStep("done");
       return;
     }
-    trackLead({ leadId: outcome.leadId, source, status: outcome.serviceabilityStatus, isp: outcome.isp });
+    trackLead({
+      leadId: outcome.leadId,
+      source,
+      status: outcome.serviceabilityStatus,
+      isp: outcome.isp,
+      metaEvent: metaEventForStatus(outcome.serviceabilityStatus),
+    });
     setResult(outcome);
     setStep("done");
   }, [form, source, consentTextVersion, serviceability]);
@@ -162,7 +173,8 @@ export function useLeadForm({ source, initialAddress, consentTextVersion }: UseL
   }, []);
 
   return {
-    step, form, address, serviceability, isCheckingAddress, addressError, isSubmitting, submitError, result,
+    step, route: routeForStatus(serviceability?.status), form, address, serviceability,
+    isCheckingAddress, addressError, isSubmitting, submitError, result,
     chooseSuggestion, resolveTypedAddress, changeAddress, submit, reset,
   };
 }
