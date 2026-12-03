@@ -25,11 +25,14 @@ export default function OnboardingPage() {
         </header>
         <aside className="mb-6 flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-slate-800">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
-          <p>
-            <span className="font-semibold">Heads up: we run a background check on every applicant.</span> You&apos;ll be
-            representing us at people&apos;s front doors, so it&apos;s required for everyone. If you know you won&apos;t pass
-            one, please don&apos;t submit this form.
-          </p>
+          <div className="space-y-2">
+            <p className="font-semibold">Heads up: every applicant goes through a background check.</p>
+            <p>If you know you won&apos;t pass one, please don&apos;t apply.</p>
+            <p>
+              This form doesn&apos;t start the check. If we move forward, you&apos;ll get a separate email asking for
+              your consent and details to complete it.
+            </p>
+          </div>
         </aside>
         <OnboardingForm />
       </div>
