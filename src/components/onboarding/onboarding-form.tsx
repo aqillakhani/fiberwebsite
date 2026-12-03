@@ -31,10 +31,10 @@ const todayIso = (): string => {
 
 function SubmittedMessage({ name }: { name: string }) {
   return (
-    <div className="rounded-xl border border-fiber-success/30 bg-fiber-success/5 p-8 text-center">
-      <CheckCircle className="mx-auto mb-4 h-12 w-12 text-fiber-success" />
-      <h2 className="mb-2 text-xl font-bold text-foreground">Thanks, {name.split(" ")[0]}!</h2>
-      <p className="text-muted-foreground">
+    <div className="rounded-xl border border-emerald-200 bg-white p-8 text-center shadow-sm">
+      <CheckCircle className="mx-auto mb-4 h-12 w-12 text-emerald-600" />
+      <h2 className="mb-2 text-xl font-bold text-slate-900">Thanks, {name.split(" ")[0]}!</h2>
+      <p className="text-slate-600">
         We have your application. Someone from our team will reach out within a couple of business days.
       </p>
     </div>
@@ -113,7 +113,7 @@ export function OnboardingForm() {
       <ExperienceSection form={form} />
       <GoalsSection form={form} />
       <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" {...register("website")} />
-      {submitError && <p className="text-center text-sm text-destructive" role="alert">{submitError}</p>}
+      {submitError && <p className="text-center text-sm text-red-600" role="alert">{submitError}</p>}
       <Button type="submit" disabled={isSubmitting} size="lg" className="flex min-h-[52px] w-full items-center justify-center gap-2 bg-fiber-blue text-base font-semibold text-white hover:bg-fiber-blue/90">
         {isSubmitting ? <><Loader2 className="h-5 w-5 animate-spin" />Sending…</> : "Submit application"}
       </Button>

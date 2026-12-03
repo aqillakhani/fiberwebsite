@@ -13,17 +13,17 @@ export const metadata: Metadata = {
 /** Rep onboarding form. Lives outside the (site) group so homeowner CTAs don't show on a recruiting page. */
 export default function OnboardingPage() {
   return (
-    <main className="min-h-screen bg-muted/30">
+    <main className="min-h-screen bg-slate-50 text-slate-900 [color-scheme:light]">
       <div className="mx-auto max-w-xl px-4 py-10 sm:py-14">
         <header className="mb-8 text-center">
-          <Logo className="justify-center" />
-          <h1 className="mt-6 text-3xl font-bold tracking-tight text-foreground">Join the team</h1>
-          <p className="mt-3 text-muted-foreground">
+          <Logo className="justify-center" tone="dark" />
+          <h1 className="mt-6 text-3xl font-bold tracking-tight text-slate-900">Join the team</h1>
+          <p className="mt-3 text-slate-600">
             Thanks for your interest in selling fiber with us. This takes about 3 minutes and helps us get to know
             you before we talk.
           </p>
         </header>
-        <aside className="mb-6 flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground">
+        <aside className="mb-6 flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-slate-800">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
           <p>
             <span className="font-semibold">Heads up: we run a background check on every applicant.</span> You&apos;ll be
