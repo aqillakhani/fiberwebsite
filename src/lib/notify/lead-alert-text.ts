@@ -1,4 +1,4 @@
-import { formatLeadNumber, type LeadRecord } from "@/lib/leads/lead-record";
+import { autopayChoice, customerNotes, formatLeadNumber, type LeadRecord } from "@/lib/leads/lead-record";
 import { SPEED_LABELS, type PreferredSpeed } from "@/lib/validations/lead-schema";
 
 const NOT_PROVIDED = "Not provided";
@@ -17,6 +17,8 @@ export function buildAlertText(lead: LeadRecord): string {
     `Speed: ${formatSpeed(lead.preferred_speed)}`,
     `Wants: ${lead.isp_declared ?? "best option"}${lead.current_provider ? ` · currently on ${lead.current_provider}` : ""}`,
     `Map says: ${status.toUpperCase()} — ${isp}`,
+    `Autopay: ${autopayChoice(lead) ?? NOT_PROVIDED}`,
+    `Notes: ${customerNotes(lead) ?? NOT_PROVIDED}`,
     `Call within the SLA; consent ${lead.consent_text_version ?? "n/a"} captured ${lead.consent_at ?? ""}`,
   ].join("\n");
 }

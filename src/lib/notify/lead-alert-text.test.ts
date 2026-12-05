@@ -39,4 +39,20 @@ describe("buildAlertText", () => {
     expect(lines).toContain("Speed: Not provided");
     expect(lines).toContain("Email: Not provided");
   });
+
+  it("shows the homeowner's autopay answer, or says none was given", () => {
+    const yes = buildAlertText({ ...WEB_LEAD, form_answers: { autopay: "yes" } }).split("\n");
+    const without = buildAlertText({ ...WEB_LEAD, form_answers: null }).split("\n");
+
+    expect(yes).toContain("Autopay: Yes");
+    expect(without).toContain("Autopay: Not provided");
+  });
+
+  it("shows the homeowner's notes, or says none were left", () => {
+    const withNotes = buildAlertText({ ...WEB_LEAD, form_answers: { customer_notes: "Call after 5pm" } }).split("\n");
+    const without = buildAlertText({ ...WEB_LEAD, form_answers: null }).split("\n");
+
+    expect(withNotes).toContain("Notes: Call after 5pm");
+    expect(without).toContain("Notes: Not provided");
+  });
 });

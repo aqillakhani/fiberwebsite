@@ -1,5 +1,6 @@
 import "server-only";
 
+import { metaEventForStatus, routeForStatus } from "@/lib/leads/lead-route";
 import type { LeadRecord } from "@/lib/leads/lead-record";
 
 /**
@@ -35,7 +36,11 @@ export async function sendLeadEvent(lead: LeadRecord, context: { ip: string | nu
   const payload = {
     data: [
       {
-        event_name: "Lead",
+        // Only a serviceable home reports `Lead`, so the ad set optimises toward addresses we can sell
+        // rather than toward anyone willing to fill in a form. The browser Pixel derives this from the
+        // same helper; if the two ever disagree they stop deduplicating by `event_id` and Meta counts a
+        // `Lead` for every submission again.
+        event_name: metaEventForStatus(lead.serviceability_status),
         event_time: Math.floor(new Date(lead.created_at).getTime() / 1000),
         event_id: eventId,
         action_source: "website",
@@ -57,6 +62,7 @@ export async function sendLeadEvent(lead: LeadRecord, context: { ip: string | nu
         custom_data: {
           lead_channel: lead.lead_channel,
           serviceability_status: lead.serviceability_status ?? "unknown",
+          lead_route: routeForStatus(lead.serviceability_status),
           isp: lead.serviceability?.isp ?? lead.isp_declared ?? "unknown",
         },
       },

@@ -38,8 +38,10 @@ export interface LeadCopy {
     liveNearby: (isp: string) => ResultText;
     comingSoon: (isp: string) => ResultText;
     unknown: (street: string) => ResultText;
+    notServiceable: (street: string) => ResultText;
     ctaPublic: string;
     ctaComingSoon: string;
+    ctaAlternative: string;
   };
   contact: {
     providerLegend: string;
@@ -47,6 +49,9 @@ export interface LeadCopy {
     bestOption: string;
     otherProvider: string;
     speedLegend: string;
+    autopayLegend: string;
+    autopayYes: string;
+    autopayNo: string;
     speedUnsure: string;
     firstName: string;
     lastName: string;
@@ -59,6 +64,8 @@ export interface LeadCopy {
     selectOne: string;
     noInternet: string;
     otherCurrent: string;
+    notes: string;
+    notesPlaceholder: string;
     sending: string;
   };
   done: {
@@ -116,8 +123,13 @@ const EN: LeadCopy = {
       headline: `We'll check every provider at ${street}.`,
       detail: "Tell us which provider and speed you want. A specialist checks all of them by hand and calls you with the best offer.",
     }),
+    notServiceable: (street) => ({
+      headline: `No fiber at ${street} yet — but you still have options.`,
+      detail: "We checked the fiber networks at your address and none of them reach it yet. We can still get you a high-speed plan from a provider that does serve you — leave us your details and a specialist will bring you the best one.",
+    }),
     ctaPublic: "Get my best offer",
     ctaComingSoon: "Put me on the list",
+    ctaAlternative: "Show me my options",
   },
   contact: {
     providerLegend: "Which provider do you want?",
@@ -125,6 +137,9 @@ const EN: LeadCopy = {
     bestOption: "Find me the best option",
     otherProvider: "Other",
     speedLegend: "What speed do you want?",
+    autopayLegend: "Do you want autopay? (optional, often saves you money each month)",
+    autopayYes: "Yes, set up autopay",
+    autopayNo: "No autopay",
     speedUnsure: "Not sure — advise me",
     firstName: "First name",
     lastName: "Last name",
@@ -137,6 +152,8 @@ const EN: LeadCopy = {
     selectOne: "Select one",
     noInternet: "No internet right now",
     otherCurrent: "Other",
+    notes: "Notes (optional)",
+    notesPlaceholder: "Best time to call, questions, anything we should know",
     sending: "Sending…",
   },
   done: {
@@ -198,8 +215,13 @@ const ES: LeadCopy = {
       headline: `Revisaremos todos los proveedores en ${street}.`,
       detail: "Díganos qué proveedor y velocidad quiere. Un especialista los revisa todos a mano y le llama con la mejor oferta.",
     }),
+    notServiceable: (street) => ({
+      headline: `Todavía no hay fibra en ${street}, pero sí tiene opciones.`,
+      detail: "Revisamos las redes de fibra en su dirección y ninguna llega todavía. Aún podemos conseguirle un plan de alta velocidad con un proveedor que sí le da servicio: déjenos sus datos y un especialista le traerá la mejor oferta.",
+    }),
     ctaPublic: "Quiero mi mejor oferta",
     ctaComingSoon: "Anótenme en la lista",
+    ctaAlternative: "Ver mis opciones",
   },
   contact: {
     providerLegend: "¿Qué proveedor quiere?",
@@ -207,6 +229,9 @@ const ES: LeadCopy = {
     bestOption: "Búsquenme la mejor opción",
     otherProvider: "Otro",
     speedLegend: "¿Qué velocidad quiere?",
+    autopayLegend: "¿Quiere pago automático? (opcional, a menudo le ahorra dinero cada mes)",
+    autopayYes: "Sí, pago automático",
+    autopayNo: "Sin pago automático",
     speedUnsure: "No estoy seguro, aconséjenme",
     firstName: "Nombre",
     lastName: "Apellido",
@@ -219,6 +244,8 @@ const ES: LeadCopy = {
     selectOne: "Seleccione uno",
     noInternet: "Sin internet por ahora",
     otherCurrent: "Otro",
+    notes: "Notas (opcional)",
+    notesPlaceholder: "Mejor hora para llamar, preguntas, cualquier cosa que debamos saber",
     sending: "Enviando…",
   },
   done: {

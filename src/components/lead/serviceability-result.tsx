@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Clock, HelpCircle, MapPin } from "lucide-react";
+import { CheckCircle2, Clock, HelpCircle, Info, MapPin } from "lucide-react";
 
 import { useLanguage } from "@/components/providers/language-provider";
 import type { ServiceabilityResult as ServiceabilityLookup } from "@/lib/serviceability/classify";
@@ -18,6 +18,7 @@ interface ServiceabilityResultProps {
 const TONE_STYLES: Record<ResultTone, { card: string; icon: string; Icon: typeof CheckCircle2 }> = {
   success: { card: "border-green-200 bg-green-50", icon: "text-fiber-success", Icon: CheckCircle2 },
   info: { card: "border-amber-200 bg-amber-50", icon: "text-fiber-yellow", Icon: Clock },
+  warning: { card: "border-slate-300 bg-slate-50", icon: "text-slate-600", Icon: Info },
   neutral: { card: "border-gray-200 bg-gray-50", icon: "text-gray-500", Icon: HelpCircle },
 };
 

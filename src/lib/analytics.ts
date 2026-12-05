@@ -4,6 +4,8 @@
  * `eventID`, so Meta deduplicates the pair.
  */
 
+import type { MetaEventName } from "@/lib/leads/lead-route";
+
 type EventParams = Record<string, string | number | boolean | null | undefined>;
 
 export interface LeadTrackingPayload {
@@ -11,6 +13,13 @@ export interface LeadTrackingPayload {
   source: string;
   status: string;
   isp: string | null;
+  /**
+   * Which Meta event this lead reports. Only a home that can actually buy fiber sends `Lead`, so the ad
+   * set optimises toward serviceable addresses instead of toward anyone who will fill in a form. Derive
+   * it from `metaEventForStatus` — the server's Conversions API call derives it the same way, and the two
+   * must agree or they stop deduplicating by `event_id`.
+   */
+  metaEvent: MetaEventName;
 }
 
 export function trackEvent(eventName: string, params?: EventParams): void {
@@ -18,10 +27,16 @@ export function trackEvent(eventName: string, params?: EventParams): void {
   if (typeof window.gtag === "function") window.gtag("event", eventName, params);
 }
 
-export function trackLead({ leadId, source, status, isp }: LeadTrackingPayload): void {
-  trackEvent("generate_lead", { lead_id: leadId, source, serviceability_status: status, isp: isp ?? "unknown" });
+export function trackLead({ leadId, source, status, isp, metaEvent }: LeadTrackingPayload): void {
+  trackEvent("generate_lead", {
+    lead_id: leadId,
+    source,
+    serviceability_status: status,
+    isp: isp ?? "unknown",
+    meta_event: metaEvent,
+  });
   if (typeof window !== "undefined" && typeof window.fbq === "function") {
-    window.fbq("track", "Lead", { content_name: source, content_category: status }, { eventID: leadId });
+    window.fbq("track", metaEvent, { content_name: source, content_category: status }, { eventID: leadId });
   }
 }
 

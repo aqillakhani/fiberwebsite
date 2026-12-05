@@ -56,6 +56,7 @@ export async function insertLead(
       address_hash: serviceability?.addressHash ?? null,
       isp_declared: data.ispDeclared,
       current_provider: data.currentProvider ?? null,
+      form_answers: buildFormAnswers(data),
       serviceability_status: serviceability?.status ?? null,
       serviceability,
       lead_channel: context.isRepMode || context.repSlug ? "rep" : "web",
@@ -119,4 +120,12 @@ export async function listUnsyncedLeads(limit: number): Promise<LeadRecord[]> {
     .limit(limit);
   if (error) throw new Error(`public_leads query failed: ${error.message}`);
   return (data ?? []) as LeadRecord[];
+}
+
+/** Web-form extras that have no column of their own; null when the homeowner left them all blank. */
+function buildFormAnswers(data: LeadData): Record<string, string> | null {
+  const answers: Record<string, string> = {};
+  if (data.notes) answers.customer_notes = data.notes;
+  if (data.autopay) answers.autopay = data.autopay;
+  return Object.keys(answers).length > 0 ? answers : null;
 }

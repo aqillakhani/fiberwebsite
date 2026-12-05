@@ -6,7 +6,7 @@ import { Controller, type UseFormReturn } from "react-hook-form";
 import { useLanguage } from "@/components/providers/language-provider";
 import { speedLabel, type LeadCopy } from "@/lib/i18n/lead-copy";
 import { cn } from "@/lib/utils";
-import { CURRENT_PROVIDERS, ISP_LABELS, LEAD_ISPS, PREFERRED_SPEEDS, SPEED_LABELS, type LeadInput } from "@/lib/validations/lead-schema";
+import { AUTOPAY_CHOICES, CURRENT_PROVIDERS, ISP_LABELS, LEAD_ISPS, NOTES_MAX, PREFERRED_SPEEDS, SPEED_LABELS, type LeadInput } from "@/lib/validations/lead-schema";
 import { ChoiceChips } from "./choice-chips";
 import { ConsentCheckbox } from "./consent-checkbox";
 import type { LeadFormMode } from "./use-lead-form";
@@ -40,6 +40,10 @@ function ispOptions(copy: LeadCopy) {
 
 function speedOptions(copy: LeadCopy, language: "en" | "es") {
   return PREFERRED_SPEEDS.map((value) => ({ value, label: speedLabel(value, language, SPEED_LABELS[value]) }));
+}
+
+function autopayOptions(copy: LeadCopy) {
+  return AUTOPAY_CHOICES.map((value) => ({ value, label: value === "yes" ? copy.contact.autopayYes : copy.contact.autopayNo }));
 }
 
 function currentProviderLabel(provider: (typeof CURRENT_PROVIDERS)[number], copy: LeadCopy): string {
@@ -103,6 +107,21 @@ export function ContactStep({ mode, form, suggestedIsp, ctaLabel, isSubmitting, 
         )}
       />
 
+      <Controller
+        control={control}
+        name="autopay"
+        render={({ field }) => (
+          <ChoiceChips
+            legend={text.autopayLegend}
+            options={autopayOptions(copy)}
+            value={field.value}
+            error={errors.autopay?.message}
+            large={isRep}
+            onChange={field.onChange}
+          />
+        )}
+      />
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={text.firstName} error={errors.firstName?.message}>
           <input {...register("firstName")} autoComplete="given-name" className={fieldClass} aria-invalid={Boolean(errors.firstName)} />
@@ -136,6 +155,17 @@ export function ContactStep({ mode, form, suggestedIsp, ctaLabel, isSubmitting, 
           </select>
         </Field>
       </div>
+
+      <Field label={text.notes} error={errors.notes?.message}>
+        <textarea
+          {...register("notes")}
+          rows={3}
+          maxLength={NOTES_MAX}
+          placeholder={text.notesPlaceholder}
+          className={cn(fieldClass, "h-auto py-2")}
+          aria-invalid={Boolean(errors.notes)}
+        />
+      </Field>
 
       {/* Honeypot: hidden from people, filled by bots. */}
       <div className="hidden" aria-hidden>

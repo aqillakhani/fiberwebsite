@@ -45,12 +45,17 @@ export const SPEED_LABELS: Record<PreferredSpeed, string> = {
   unsure: "Not sure — advise me",
 };
 
+/** Whether the homeowner wants autopay on the new account (usually unlocks the provider's autopay discount). */
+export const AUTOPAY_CHOICES = ["yes", "no"] as const;
+export type AutopayChoice = (typeof AUTOPAY_CHOICES)[number];
+
 export const CURRENT_PROVIDERS = ["spectrum", "att", "xfinity", "optimum", "frontier", "other", "none"] as const;
 
 const PHONE_PATTERN = /^[\d\s\-().+]+$/;
 const MIN_PHONE_DIGITS = 10;
 const MAX_PHONE_DIGITS = 11;
 const NAME_MAX = 60;
+export const NOTES_MAX = 1000;
 const MIN_AGE_YEARS = 18;
 const MAX_AGE_YEARS = 120;
 
@@ -90,6 +95,8 @@ export const leadSchema = z.object({
   ispDeclared: z.enum(LEAD_ISPS, { error: "Pick a provider, or let us find the best one" }),
   preferredSpeed: z.enum(PREFERRED_SPEEDS, { error: "Pick the speed you want" }),
   currentProvider: z.enum(CURRENT_PROVIDERS).optional(),
+  autopay: z.enum(AUTOPAY_CHOICES).optional(),
+  notes: z.string().trim().max(NOTES_MAX, `Please keep notes under ${NOTES_MAX} characters`).optional(),
   serviceabilityStatus: z.enum(SERVICEABILITY_STATUSES).optional(),
   consentContact: z.boolean().refine((agreed) => agreed, "Please agree so we can call or text you about your request"),
   consentTextVersion: z.string().min(1).max(40),

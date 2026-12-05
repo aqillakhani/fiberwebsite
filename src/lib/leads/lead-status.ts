@@ -1,5 +1,5 @@
 /** Statuses the owner sets from /admin/leads (migration 00006). Order = how they appear in the dropdown. */
-export const LEAD_STATUSES = ["new", "follow_up", "no_answer", "not_interested", "cancelled", "sold"] as const;
+export const LEAD_STATUSES = ["new", "follow_up", "no_answer", "not_interested", "cancelled", "sold", "disqualified"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 /** Older values still stored on some rows; shown but not offered in the dropdown. */
@@ -12,6 +12,7 @@ export const LEAD_STATUS_LABELS: Record<LeadStatus | (typeof LEGACY_LEAD_STATUSE
   not_interested: "Not interested",
   cancelled: "Cancelled",
   sold: "Sold",
+  disqualified: "Disqualified",
   contacted: "Contacted",
   qualified: "Qualified",
   converted: "Converted",
@@ -25,6 +26,7 @@ export const LEAD_STATUS_STYLES: Record<string, string> = {
   not_interested: "bg-gray-200 text-gray-700",
   cancelled: "bg-red-100 text-red-800",
   sold: "bg-green-100 text-green-800",
+  disqualified: "bg-slate-200 text-slate-700",
 };
 
 export function isLeadStatus(value: string): value is LeadStatus {
