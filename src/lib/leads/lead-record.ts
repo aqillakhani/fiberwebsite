@@ -22,6 +22,10 @@ export interface LeadRecord {
   address_hash: string | null;
   isp_declared: string | null;
   current_provider: string | null;
+  /** Which form produced the lead: `web` (simple homeowner form), `rep_form` (full rep form), null = before the split. */
+  form_variant: "web" | "rep_form" | null;
+  /** Free-text rep name typed on the full form. */
+  referred_by: string | null;
   /** Web leads: `{ customer_notes, autopay }`. Meta leads: every custom instant-form answer, verbatim. */
   form_answers: Record<string, unknown> | null;
   serviceability_status: string | null;

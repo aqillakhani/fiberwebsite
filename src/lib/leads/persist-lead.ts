@@ -28,6 +28,8 @@ export type LeadEventType =
   | "capi_failed";
 
 const LEAD_COLUMNS = "*";
+/** Payloads queued offline before the form split carry no variant; they all came from the rep form. */
+const LEGACY_FORM_VARIANT = "rep_form";
 
 export async function insertLead(
   data: LeadData,
@@ -45,7 +47,7 @@ export async function insertLead(
       phone: data.phone,
       email: data.email,
       date_of_birth: data.dateOfBirth || null,
-      preferred_speed: data.preferredSpeed,
+      preferred_speed: data.preferredSpeed ?? null,
       service_address: data.serviceAddress,
       city: data.city,
       state: data.state,
@@ -54,8 +56,10 @@ export async function insertLead(
       lon: data.lon ?? null,
       address_accuracy: data.addressAccuracy ?? null,
       address_hash: serviceability?.addressHash ?? null,
-      isp_declared: data.ispDeclared,
+      isp_declared: data.ispDeclared ?? null,
       current_provider: data.currentProvider ?? null,
+      form_variant: data.formVariant ?? LEGACY_FORM_VARIANT,
+      referred_by: data.referredBy || null,
       form_answers: buildFormAnswers(data),
       serviceability_status: serviceability?.status ?? null,
       serviceability,

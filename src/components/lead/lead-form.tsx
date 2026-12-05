@@ -3,9 +3,11 @@
 import { useLanguage } from "@/components/providers/language-provider";
 import { AddressStep } from "./address-step";
 import { ContactStep } from "./contact-step";
+import { FormSwitchLink } from "./form-switch-link";
 import { LeadConfirmation } from "./lead-confirmation";
 import { resultCopy } from "./serviceability-copy";
 import { ServiceabilityResult } from "./serviceability-result";
+import { useFormVariant } from "./use-form-variant";
 import { useLeadForm, type LeadFormMode } from "./use-lead-form";
 
 export interface LeadFormProps {
@@ -19,11 +21,14 @@ export interface LeadFormProps {
 
 /**
  * The one lead form: address → instant, honest result → contact + consent → request number.
+ * Public pages show the simple homeowner form first; a low-key link (or ?form=rep) opens the full rep form.
  * Attribution (rep, UTMs) travels in cookies set by middleware, never in props the client can edit.
  */
 export function LeadForm({ mode = "public", source, initialAddress }: LeadFormProps) {
   const { copy, language } = useLanguage();
-  const state = useLeadForm({ mode, source, initialAddress, consentTextVersion: copy.consentTextVersion });
+  const { variant, chooseVariant } = useFormVariant(mode);
+  const state = useLeadForm({ mode, source, initialAddress, consentTextVersion: copy.consentTextVersion, formVariant: variant });
+  const switchLink = mode === "public" ? <FormSwitchLink variant={variant} onChoose={chooseVariant} /> : null;
 
   if (state.step === "done" && state.result) {
     const firstName = state.form.getValues("firstName").trim() || "there";
@@ -40,6 +45,7 @@ export function LeadForm({ mode = "public", source, initialAddress }: LeadFormPr
         <ServiceabilityResult mode={mode} address={state.address} result={state.serviceability} onChangeAddress={state.changeAddress} />
         <ContactStep
           mode={mode}
+          variant={variant}
           form={state.form}
           suggestedIsp={state.serviceability?.isp ?? null}
           ctaLabel={result.cta}
@@ -47,11 +53,12 @@ export function LeadForm({ mode = "public", source, initialAddress }: LeadFormPr
           submitError={state.submitError}
           onSubmit={state.submit}
         />
+        {switchLink}
       </div>
     );
   }
 
-  return (
+  const addressStep = (
     <AddressStep
       mode={mode}
       isChecking={state.isCheckingAddress}
@@ -60,5 +67,12 @@ export function LeadForm({ mode = "public", source, initialAddress }: LeadFormPr
       onPick={state.chooseSuggestion}
       onResolveTyped={state.resolveTypedAddress}
     />
+  );
+  if (!switchLink) return addressStep;
+  return (
+    <div className="space-y-5">
+      {addressStep}
+      {switchLink}
+    </div>
   );
 }

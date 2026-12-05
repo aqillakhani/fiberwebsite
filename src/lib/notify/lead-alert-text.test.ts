@@ -17,9 +17,20 @@ const WEB_LEAD = {
   zip: "75001",
   isp_declared: "kinetic",
   current_provider: null,
+  form_variant: "rep_form",
+  referred_by: null,
   serviceability: null,
   consent_text_version: "v1",
   consent_at: "2026-11-06T00:00:00Z",
+} as LeadRecord;
+
+const HOMEOWNER_LEAD: LeadRecord = {
+  ...WEB_LEAD,
+  lead_channel: "web",
+  form_variant: "web",
+  isp_declared: null,
+  preferred_speed: null,
+  email: null,
 } as LeadRecord;
 
 describe("buildAlertText", () => {
@@ -38,6 +49,27 @@ describe("buildAlertText", () => {
 
     expect(lines).toContain("Speed: Not provided");
     expect(lines).toContain("Email: Not provided");
+  });
+
+  it("names the sales rep form and the rep who referred the lead", () => {
+    const lines = buildAlertText({ ...WEB_LEAD, referred_by: "Dana Ruiz" }).split("\n");
+
+    expect(lines).toContain("Form: Sales rep form");
+    expect(lines).toContain("Referred by: Dana Ruiz");
+  });
+
+  it("names the homeowner form and says no one referred the lead", () => {
+    const lines = buildAlertText(HOMEOWNER_LEAD).split("\n");
+
+    expect(lines).toContain("Form: Homeowner form");
+    expect(lines).toContain("Referred by: Not provided");
+    expect(lines).toContain("Wants: best option");
+  });
+
+  it("says the form is not recorded for leads written before the form split", () => {
+    const lines = buildAlertText({ ...WEB_LEAD, form_variant: null }).split("\n");
+
+    expect(lines).toContain("Form: Not recorded");
   });
 
   it("shows the homeowner's autopay answer, or says none was given", () => {

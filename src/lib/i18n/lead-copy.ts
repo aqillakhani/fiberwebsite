@@ -66,6 +66,10 @@ export interface LeadCopy {
     otherCurrent: string;
     notes: string;
     notesPlaceholder: string;
+    referredBy: string;
+    referredByHint: string;
+    fullFormLink: string;
+    shortFormLink: string;
     sending: string;
   };
   done: {
@@ -154,6 +158,10 @@ const EN: LeadCopy = {
     otherCurrent: "Other",
     notes: "Notes (optional)",
     notesPlaceholder: "Best time to call, questions, anything we should know",
+    referredBy: "Referred by",
+    referredByHint: "Rep's name",
+    fullFormLink: "Sales rep? Use the full form",
+    shortFormLink: "Homeowner? Use the short form",
     sending: "Sending…",
   },
   done: {
@@ -246,6 +254,10 @@ const ES: LeadCopy = {
     otherCurrent: "Otro",
     notes: "Notas (opcional)",
     notesPlaceholder: "Mejor hora para llamar, preguntas, cualquier cosa que debamos saber",
+    referredBy: "Referido por",
+    referredByHint: "Nombre del representante",
+    fullFormLink: "¿Es representante de ventas? Use el formulario completo",
+    shortFormLink: "¿Es propietario? Use el formulario corto",
     sending: "Enviando…",
   },
   done: {

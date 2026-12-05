@@ -51,6 +51,17 @@ export type AutopayChoice = (typeof AUTOPAY_CHOICES)[number];
 
 export const CURRENT_PROVIDERS = ["spectrum", "att", "xfinity", "optimum", "frontier", "other", "none"] as const;
 
+/**
+ * Which form produced the lead. `web` = the simple homeowner form (no provider, speed or plan questions);
+ * `rep_form` = the full sales-rep form. Stored on the row, separate from lead_channel (door vs web).
+ */
+export const LEAD_FORM_VARIANTS = ["web", "rep_form"] as const;
+export type LeadFormVariant = (typeof LEAD_FORM_VARIANTS)[number];
+
+const REFERRED_BY_MAX = 80;
+const PROVIDER_REQUIRED_MESSAGE = "Pick a provider, or let us find the best one";
+const SPEED_REQUIRED_MESSAGE = "Pick the speed you want";
+
 const PHONE_PATTERN = /^[\d\s\-().+]+$/;
 const MIN_PHONE_DIGITS = 10;
 const MAX_PHONE_DIGITS = 11;
@@ -79,7 +90,7 @@ export const dateOfBirthSchema = z
   .optional()
   .or(z.literal(""));
 
-export const leadSchema = z.object({
+const leadFieldsSchema = z.object({
   firstName: z.string().trim().min(1, "Please enter your first name").max(NAME_MAX, "First name is too long"),
   lastName: z.string().trim().min(1, "Please enter your last name").max(NAME_MAX, "Last name is too long"),
   phone: phoneSchema,
@@ -92,10 +103,13 @@ export const leadSchema = z.object({
   lat: z.number().min(-90).max(90).optional(),
   lon: z.number().min(-180).max(180).optional(),
   addressAccuracy: z.string().max(40).optional(),
-  ispDeclared: z.enum(LEAD_ISPS, { error: "Pick a provider, or let us find the best one" }),
-  preferredSpeed: z.enum(PREFERRED_SPEEDS, { error: "Pick the speed you want" }),
+  /** Required on the rep form only; the homeowner form never asks. */
+  ispDeclared: z.enum(LEAD_ISPS).optional(),
+  preferredSpeed: z.enum(PREFERRED_SPEEDS).optional(),
   currentProvider: z.enum(CURRENT_PROVIDERS).optional(),
   autopay: z.enum(AUTOPAY_CHOICES).optional(),
+  referredBy: z.string().trim().max(REFERRED_BY_MAX, `Please keep the name under ${REFERRED_BY_MAX} characters`).optional(),
+  formVariant: z.enum(LEAD_FORM_VARIANTS).optional(),
   notes: z.string().trim().max(NOTES_MAX, `Please keep notes under ${NOTES_MAX} characters`).optional(),
   serviceabilityStatus: z.enum(SERVICEABILITY_STATUSES).optional(),
   consentContact: z.boolean().refine((agreed) => agreed, "Please agree so we can call or text you about your request"),
@@ -103,6 +117,16 @@ export const leadSchema = z.object({
   source: z.string().trim().min(1).max(60),
   /** Honeypot — real users never fill it. */
   website: z.string().max(0).optional(),
+});
+
+/**
+ * A payload with no `formVariant` predates the split, when only the rep form existed, so it keeps the
+ * rep form's rules. Only an explicit `web` payload may omit the provider and speed.
+ */
+export const leadSchema = leadFieldsSchema.superRefine((data, context) => {
+  if (data.formVariant === "web") return;
+  if (!data.ispDeclared) context.addIssue({ code: "custom", path: ["ispDeclared"], message: PROVIDER_REQUIRED_MESSAGE });
+  if (!data.preferredSpeed) context.addIssue({ code: "custom", path: ["preferredSpeed"], message: SPEED_REQUIRED_MESSAGE });
 });
 
 export type LeadInput = z.input<typeof leadSchema>;
