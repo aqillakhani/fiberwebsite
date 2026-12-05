@@ -22,10 +22,6 @@ export interface LeadRecord {
   address_hash: string | null;
   isp_declared: string | null;
   current_provider: string | null;
-  /** Which form produced the lead: `web` (simple homeowner form), `rep_form` (full rep form), null = before the split. */
-  form_variant: "web" | "rep_form" | null;
-  /** Free-text rep name typed on the full form. */
-  referred_by: string | null;
   /** Web leads: `{ customer_notes, autopay }`. Meta leads: every custom instant-form answer, verbatim. */
   form_answers: Record<string, unknown> | null;
   serviceability_status: string | null;
@@ -65,6 +61,20 @@ export interface LeadRecord {
 export function customerNotes(lead: Pick<LeadRecord, "form_answers">): string | null {
   const notes = lead.form_answers?.customer_notes;
   return typeof notes === "string" && notes.trim() ? notes.trim() : null;
+}
+
+export type FormVariant = "web" | "rep_form";
+
+/** Which form produced the lead: `web` (simple homeowner form), `rep_form` (full rep form), null = before the split. */
+export function formVariant(lead: Pick<LeadRecord, "form_answers">): FormVariant | null {
+  const variant = lead.form_answers?.form_variant;
+  return variant === "web" || variant === "rep_form" ? variant : null;
+}
+
+/** Free-text rep name typed on the full form, if any. */
+export function referredBy(lead: Pick<LeadRecord, "form_answers">): string | null {
+  const name = lead.form_answers?.referred_by;
+  return typeof name === "string" && name.trim() ? name.trim() : null;
 }
 
 /** "Yes" / "No" when the homeowner answered the autopay question, else null. */

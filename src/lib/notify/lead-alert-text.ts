@@ -1,8 +1,8 @@
-import { autopayChoice, customerNotes, formatLeadNumber, type LeadRecord } from "@/lib/leads/lead-record";
+import { autopayChoice, customerNotes, formVariant, formatLeadNumber, referredBy, type FormVariant, type LeadRecord } from "@/lib/leads/lead-record";
 import { SPEED_LABELS, type PreferredSpeed } from "@/lib/validations/lead-schema";
 
 const NOT_PROVIDED = "Not provided";
-const FORM_LABELS: Record<NonNullable<LeadRecord["form_variant"]>, string> = {
+const FORM_LABELS: Record<FormVariant, string> = {
   web: "Homeowner form",
   rep_form: "Sales rep form",
 };
@@ -14,8 +14,8 @@ export function buildAlertText(lead: LeadRecord): string {
   const channel = lead.lead_channel === "rep" ? `canvasser ${lead.rep_slug ?? "?"}` : lead.lead_channel;
   return [
     `New lead ${formatLeadNumber(lead.lead_number)} (${channel})`,
-    `Form: ${formatFormVariant(lead.form_variant)}`,
-    `Referred by: ${lead.referred_by ?? NOT_PROVIDED}`,
+    `Form: ${formatFormVariant(formVariant(lead))}`,
+    `Referred by: ${referredBy(lead) ?? NOT_PROVIDED}`,
     `Name: ${lead.full_name}`,
     `Phone: ${formatPhone(lead.phone)}`,
     `Email: ${lead.email ?? NOT_PROVIDED}`,
@@ -29,7 +29,7 @@ export function buildAlertText(lead: LeadRecord): string {
   ].join("\n");
 }
 
-function formatFormVariant(variant: LeadRecord["form_variant"]): string {
+function formatFormVariant(variant: FormVariant | null): string {
   return variant ? FORM_LABELS[variant] : "Not recorded";
 }
 

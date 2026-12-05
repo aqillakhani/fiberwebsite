@@ -58,8 +58,6 @@ export async function insertLead(
       address_hash: serviceability?.addressHash ?? null,
       isp_declared: data.ispDeclared ?? null,
       current_provider: data.currentProvider ?? null,
-      form_variant: data.formVariant ?? LEGACY_FORM_VARIANT,
-      referred_by: data.referredBy || null,
       form_answers: buildFormAnswers(data),
       serviceability_status: serviceability?.status ?? null,
       serviceability,
@@ -131,5 +129,8 @@ function buildFormAnswers(data: LeadData): Record<string, string> | null {
   const answers: Record<string, string> = {};
   if (data.notes) answers.customer_notes = data.notes;
   if (data.autopay) answers.autopay = data.autopay;
+  // Stored in form_answers (not new columns) so the lead table needs no migration.
+  answers.form_variant = data.formVariant ?? LEGACY_FORM_VARIANT;
+  if (data.referredBy) answers.referred_by = data.referredBy;
   return Object.keys(answers).length > 0 ? answers : null;
 }
