@@ -211,12 +211,13 @@ async function fetchServiceability(resolved: ResolvedAddress): Promise<Serviceab
   }
 }
 
+/** Server-side resolve of a typed address (Census house match, then OSM street + typed house number). */
 async function lookupFirstSuggestion(typed: string): Promise<AddressSuggestion | null> {
   try {
-    const response = await fetch(`/api/address-autocomplete?q=${encodeURIComponent(typed)}`);
+    const response = await fetch(`/api/address-resolve?q=${encodeURIComponent(typed)}`);
     if (!response.ok) return null;
-    const body = (await response.json()) as { suggestions: AddressSuggestion[] };
-    return body.suggestions[0] ?? null;
+    const body = (await response.json()) as { address: AddressSuggestion | null };
+    return body.address;
   } catch {
     return null;
   }
