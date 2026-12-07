@@ -2,6 +2,7 @@ import "server-only";
 
 import { formatLeadNumber, type LeadRecord } from "@/lib/leads/lead-record";
 import { buildAlertText } from "./lead-alert-text";
+import { sendResendEmail } from "./send-email";
 
 /**
  * Site-side "a lead just landed" alert. The CRM does the rich notification (SMS to on-duty closers);
@@ -11,7 +12,6 @@ import { buildAlertText } from "./lead-alert-text";
  */
 
 const NOTIFY_TIMEOUT_MS = 5000;
-const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const ALERT_FROM = "FiberFast Leads <leads@fiberfastusa.com>";
 
 export interface NotifyOutcome {
@@ -27,7 +27,7 @@ export async function notifyClosers(lead: LeadRecord): Promise<NotifyOutcome> {
 
   const jobs: Promise<void>[] = [
     ...webhookUrls.map((url) => postJson(url, { text })),
-    ...(emails.length ? [sendEmail(emails, `New lead ${formatLeadNumber(lead.lead_number)} — ${lead.city ?? ""} ${lead.state ?? ""}`.trim(), text)] : []),
+    ...(emails.length ? [sendResendEmail({ from: ALERT_FROM, to: emails, subject: `New lead ${formatLeadNumber(lead.lead_number)} — ${lead.city ?? ""} ${lead.state ?? ""}`.trim(), text })] : []),
   ];
   const settled = await Promise.allSettled(jobs);
   return {
@@ -49,16 +49,4 @@ async function postJson(url: string, body: unknown): Promise<void> {
     signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`webhook ${new URL(url).host} responded ${response.status}`);
-}
-
-async function sendEmail(to: string[], subject: string, text: string): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) throw new Error("RESEND_API_KEY not set");
-  const response = await fetch(RESEND_ENDPOINT, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ from: ALERT_FROM, to, subject, text }),
-    signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
-  });
-  if (!response.ok) throw new Error(`Resend responded ${response.status}`);
 }

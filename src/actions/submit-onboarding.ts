@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyNewApplication } from "@/lib/notify/onboarding-alert";
 import { onboardingSchema, type OnboardingInput } from "@/lib/onboarding/schema";
 
 export type OnboardingResult = { success: true } | { success: false; error: string };
@@ -22,7 +23,10 @@ export async function submitOnboarding(input: OnboardingInput): Promise<Onboardi
       signal: AbortSignal.timeout(INTAKE_TIMEOUT_MS),
     });
     const result = (await response.json().catch(() => null)) as OnboardingResult | null;
-    if (response.ok && result?.success) return { success: true };
+    if (response.ok && result?.success) {
+      await notifyNewApplication(parsed.data);
+      return { success: true };
+    }
     console.error("[onboarding] intake rejected", { status: response.status, result });
     return { success: false, error: result && !result.success ? result.error : GENERIC_ERROR };
   } catch (error) {

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle, Loader2 } from "lucide-react";
 
 import { submitOnboarding } from "@/actions/submit-onboarding";
 import { Button } from "@/components/ui/button";
 import { DAYS_PER_WEEK, onboardingSchema, type OnboardingInput } from "@/lib/onboarding/schema";
+import { InterviewSlotsField } from "./interview-slots-field";
 import { ChoiceField, FormSection, TextField } from "./form-fields";
 
 const YES_NO_OPTIONS = [
@@ -84,10 +85,24 @@ function GoalsSection({ form }: { form: ReturnType<typeof useForm<OnboardingInpu
   );
 }
 
+function InterviewSection({ form }: { form: ReturnType<typeof useForm<OnboardingInput>> }) {
+  return (
+    <FormSection title="Interview times">
+      <Controller
+        control={form.control}
+        name="interviewSlots"
+        render={({ field, fieldState }) => (
+          <InterviewSlotsField value={field.value ?? []} error={fieldState.error?.root ?? fieldState.error} onChange={field.onChange} />
+        )}
+      />
+    </FormSection>
+  );
+}
+
 export function OnboardingForm() {
   const [submittedName, setSubmittedName] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const form = useForm<OnboardingInput>({ resolver: zodResolver(onboardingSchema) });
+  const form = useForm<OnboardingInput>({ resolver: zodResolver(onboardingSchema), defaultValues: { interviewSlots: [] } });
   const { register, handleSubmit, formState: { errors, isSubmitting } } = form;
 
   const handleFormSubmit = async (values: OnboardingInput) => {
@@ -112,6 +127,7 @@ export function OnboardingForm() {
       </FormSection>
       <ExperienceSection form={form} />
       <GoalsSection form={form} />
+      <InterviewSection form={form} />
       <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" {...register("website")} />
       {submitError && <p className="text-center text-sm text-red-600" role="alert">{submitError}</p>}
       <Button type="submit" disabled={isSubmitting} size="lg" className="flex min-h-[52px] w-full items-center justify-center gap-2 bg-fiber-blue text-base font-semibold text-white hover:bg-fiber-blue/90">

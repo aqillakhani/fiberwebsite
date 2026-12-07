@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { isWeekdayIso, SLOT_PATTERN } from './interview-slots'
+
 /**
  * Rep onboarding form rules. COPY of ffdealflow/src/lib/onboarding/schema.ts (the API there re-validates
  * every submission with its copy). The form on /onboarding posts to ffdealflow.com/api/onboarding,
@@ -30,6 +32,18 @@ const isAdult = (iso: string): boolean => {
 // Slack so a visitor whose local "today" is behind the server's (time zones) is never rejected.
 const isTodayOrLater = (iso: string): boolean => parseIsoDate(iso).getTime() >= Date.now() - 2 * ONE_DAY_MS
 
+const SLOT_DAYS_BACK = 2
+const SLOT_DAYS_AHEAD = 21
+const MAX_SLOTS = 40
+const MIN_SLOTS = 2
+
+// Time-zone slack on both sides; the picker only ever offers the next 5 weekdays.
+const isReasonableSlot = (slot: string): boolean => {
+  const iso = slot.slice(0, 10)
+  const daysAway = (Date.parse(`${iso}T00:00:00Z`) - Date.now()) / ONE_DAY_MS
+  return isWeekdayIso(iso) && daysAway >= -SLOT_DAYS_BACK && daysAway <= SLOT_DAYS_AHEAD
+}
+
 const longText = z.string().trim().max(MAX_TEXT, 'Keep it under 2,000 characters')
 
 export const onboardingSchema = z
@@ -50,6 +64,11 @@ export const onboardingSchema = z
     workLocation: z.enum(WORK_LOCATIONS, 'Choose local or travel'),
     startDate: z.string().regex(ISO_DATE, 'Pick a start date').refine(isTodayOrLater, 'Pick today or a later date'),
     monthlyIncomeGoal: z.string().trim().min(1, 'Tell us your monthly goal').max(100),
+    interviewSlots: z
+      .array(z.string().regex(SLOT_PATTERN))
+      .min(MIN_SLOTS, 'Pick at least 2 interview times')
+      .max(MAX_SLOTS)
+      .refine((slots) => slots.every(isReasonableSlot), 'Pick interview times on upcoming weekdays'),
     // Honeypot: real people never see or fill this field.
     website: z.string().max(0).optional(),
   })
