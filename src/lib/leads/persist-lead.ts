@@ -28,6 +28,8 @@ export type LeadEventType =
   | "capi_failed";
 
 const LEAD_COLUMNS = "*";
+/** Payloads queued offline before the form split carry no variant; they all came from the rep form. */
+const LEGACY_FORM_VARIANT = "rep_form";
 
 export async function insertLead(
   data: LeadData,
@@ -45,7 +47,7 @@ export async function insertLead(
       phone: data.phone,
       email: data.email,
       date_of_birth: data.dateOfBirth || null,
-      preferred_speed: data.preferredSpeed,
+      preferred_speed: data.preferredSpeed ?? null,
       service_address: data.serviceAddress,
       city: data.city,
       state: data.state,
@@ -54,8 +56,9 @@ export async function insertLead(
       lon: data.lon ?? null,
       address_accuracy: data.addressAccuracy ?? null,
       address_hash: serviceability?.addressHash ?? null,
-      isp_declared: data.ispDeclared,
+      isp_declared: data.ispDeclared ?? null,
       current_provider: data.currentProvider ?? null,
+      form_answers: buildFormAnswers(data),
       serviceability_status: serviceability?.status ?? null,
       serviceability,
       lead_channel: context.isRepMode || context.repSlug ? "rep" : "web",
@@ -119,4 +122,15 @@ export async function listUnsyncedLeads(limit: number): Promise<LeadRecord[]> {
     .limit(limit);
   if (error) throw new Error(`public_leads query failed: ${error.message}`);
   return (data ?? []) as LeadRecord[];
+}
+
+/** Web-form extras that have no column of their own; null when the homeowner left them all blank. */
+function buildFormAnswers(data: LeadData): Record<string, string> | null {
+  const answers: Record<string, string> = {};
+  if (data.notes) answers.customer_notes = data.notes;
+  if (data.autopay) answers.autopay = data.autopay;
+  // Stored in form_answers (not new columns) so the lead table needs no migration.
+  answers.form_variant = data.formVariant ?? LEGACY_FORM_VARIANT;
+  if (data.referredBy) answers.referred_by = data.referredBy;
+  return Object.keys(answers).length > 0 ? answers : null;
 }

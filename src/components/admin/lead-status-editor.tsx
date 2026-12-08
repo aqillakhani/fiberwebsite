@@ -16,6 +16,9 @@ interface LeadStatusEditorProps {
 
 const SAVED_FLASH_MS = 2500;
 
+/** id of the page-level <datalist> of rep names the "Closed by" box suggests. */
+export const CLOSER_SUGGESTIONS_ID = "closer-suggestions";
+
 /** Inline status dropdown + "closed by" + note for one lead row; saves on change / blur. */
 export function LeadStatusEditor({ leadId, status: initialStatus, closerName: initialCloser, closerNote: initialNote }: LeadStatusEditorProps) {
   const [status, setStatus] = useState<LeadStatus>(isLeadStatus(initialStatus) ? initialStatus : "new");
@@ -65,6 +68,7 @@ export function LeadStatusEditor({ leadId, status: initialStatus, closerName: in
         onBlur={() => closerName !== (initialCloser ?? "") && save({ closerName })}
         placeholder="Closed by (sales rep)"
         aria-label="Closed by"
+        list={CLOSER_SUGGESTIONS_ID}
         className="h-8 rounded-md border border-gray-300 px-2 text-xs"
       />
       <input

@@ -12,7 +12,8 @@ import { parseCookieHeader } from "@/lib/attribution-cookies";
 import { isLanguage, LANGUAGE_COOKIE, LEAD_COPY, type Language } from "@/lib/i18n/lead-copy";
 import { enqueuePendingLead, isNetworkFailure } from "@/lib/leads/offline-queue";
 import { metaEventForStatus, routeForStatus, type LeadRoute } from "@/lib/leads/lead-route";
-import { LEAD_ISPS, leadSchema, type LeadInput, type LeadIsp } from "@/lib/validations/lead-schema";
+import { LEAD_ISPS, leadSchema, type LeadFormVariant, type LeadInput, type LeadIsp } from "@/lib/validations/lead-schema";
+import { toLeadSubmission } from "./lead-submission";
 
 export type LeadFormStep = "address" | "details" | "alternative" | "done";
 export type LeadFormMode = "public" | "rep";
@@ -35,6 +36,8 @@ export interface UseLeadFormOptions {
   initialAddress?: string;
   /** Version of the consent wording currently on screen (English or Spanish); stored with the lead. */
   consentTextVersion: string;
+  /** Which form is on screen; decides the fields sent and the rules applied. */
+  formVariant: LeadFormVariant;
 }
 
 export interface LeadFormState {
@@ -56,7 +59,7 @@ export interface LeadFormState {
   reset: () => void;
 }
 
-export function useLeadForm({ source, initialAddress, consentTextVersion }: UseLeadFormOptions): LeadFormState {
+export function useLeadForm({ source, initialAddress, consentTextVersion, formVariant }: UseLeadFormOptions): LeadFormState {
   const [step, setStep] = useState<LeadFormStep>("address");
   const [address, setAddress] = useState<ResolvedAddress | null>(null);
   const [serviceability, setServiceability] = useState<ServiceabilityResult | null>(null);
@@ -132,10 +135,11 @@ export function useLeadForm({ source, initialAddress, consentTextVersion }: UseL
   const submit = useCallback(async () => {
     setSubmitError(null);
     form.setValue("consentTextVersion", consentTextVersion);
+    form.setValue("formVariant", formVariant);
     const isValid = await form.trigger();
     if (!isValid) return;
     setIsSubmitting(true);
-    const outcome = await submitOrQueue(form.getValues(), serviceability);
+    const outcome = await submitOrQueue(toLeadSubmission(form.getValues(), formVariant), serviceability);
     setIsSubmitting(false);
     if (!outcome.success) {
       setSubmitError(outcome.error);
@@ -155,7 +159,7 @@ export function useLeadForm({ source, initialAddress, consentTextVersion }: UseL
     });
     setResult(outcome);
     setStep("done");
-  }, [form, source, consentTextVersion, serviceability]);
+  }, [form, source, consentTextVersion, formVariant, serviceability]);
 
   const reset = useCallback(() => {
     form.reset(emptyLead(source));
@@ -186,6 +190,7 @@ function emptyLead(source: string): DefaultValues<LeadInput> {
     phone: "",
     email: "",
     dateOfBirth: "",
+    notes: "",
     serviceAddress: "",
     city: "",
     state: "",

@@ -49,6 +49,9 @@ export interface LeadCopy {
     bestOption: string;
     otherProvider: string;
     speedLegend: string;
+    autopayLegend: string;
+    autopayYes: string;
+    autopayNo: string;
     speedUnsure: string;
     firstName: string;
     lastName: string;
@@ -61,6 +64,12 @@ export interface LeadCopy {
     selectOne: string;
     noInternet: string;
     otherCurrent: string;
+    notes: string;
+    notesPlaceholder: string;
+    referredBy: string;
+    referredByHint: string;
+    fullFormLink: string;
+    shortFormLink: string;
     sending: string;
   };
   done: {
@@ -97,7 +106,7 @@ const EN: LeadCopy = {
     placeholder: "123 Main St, City, ST 12345",
     check: "Check address",
     checking: "Checking",
-    hint: "We check the fiber footprint for this exact address. No credit check, no payment.",
+    hint: "We check the fiber footprint for this exact address. Checking is free.",
     unresolved: "We couldn't find that address. Pick one from the list or add the city and ZIP.",
     changeAddress: "Change address",
   },
@@ -132,6 +141,9 @@ const EN: LeadCopy = {
     bestOption: "Find me the best option",
     otherProvider: "Other",
     speedLegend: "What speed do you want?",
+    autopayLegend: "Do you want autopay? (optional, often saves you money each month)",
+    autopayYes: "Yes, set up autopay",
+    autopayNo: "No autopay",
     speedUnsure: "Not sure — advise me",
     firstName: "First name",
     lastName: "Last name",
@@ -144,6 +156,12 @@ const EN: LeadCopy = {
     selectOne: "Select one",
     noInternet: "No internet right now",
     otherCurrent: "Other",
+    notes: "Notes (optional)",
+    notesPlaceholder: "Best time to call, questions, anything we should know",
+    referredBy: "Referred by",
+    referredByHint: "Rep's name",
+    fullFormLink: "Sales rep? Use the full form",
+    shortFormLink: "Homeowner? Use the short form",
     sending: "Sending…",
   },
   done: {
@@ -184,7 +202,7 @@ const ES: LeadCopy = {
     placeholder: "123 Main St, Ciudad, TX 12345",
     check: "Verificar dirección",
     checking: "Verificando",
-    hint: "Revisamos la cobertura de fibra para esta dirección exacta. Sin verificación de crédito, sin pago.",
+    hint: "Revisamos la cobertura de fibra para esta dirección exacta. La consulta es gratis.",
     unresolved: "No encontramos esa dirección. Elija una de la lista o agregue la ciudad y el código postal.",
     changeAddress: "Cambiar dirección",
   },
@@ -219,6 +237,9 @@ const ES: LeadCopy = {
     bestOption: "Búsquenme la mejor opción",
     otherProvider: "Otro",
     speedLegend: "¿Qué velocidad quiere?",
+    autopayLegend: "¿Quiere pago automático? (opcional, a menudo le ahorra dinero cada mes)",
+    autopayYes: "Sí, pago automático",
+    autopayNo: "Sin pago automático",
     speedUnsure: "No estoy seguro, aconséjenme",
     firstName: "Nombre",
     lastName: "Apellido",
@@ -231,6 +252,12 @@ const ES: LeadCopy = {
     selectOne: "Seleccione uno",
     noInternet: "Sin internet por ahora",
     otherCurrent: "Otro",
+    notes: "Notas (opcional)",
+    notesPlaceholder: "Mejor hora para llamar, preguntas, cualquier cosa que debamos saber",
+    referredBy: "Referido por",
+    referredByHint: "Nombre del representante",
+    fullFormLink: "¿Es representante de ventas? Use el formulario completo",
+    shortFormLink: "¿Es propietario? Use el formulario corto",
     sending: "Enviando…",
   },
   done: {

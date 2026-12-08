@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { formatLeadNumber, type LeadRecord } from "@/lib/leads/lead-record";
+import { autopayChoice, customerNotes, formatLeadNumber, type LeadRecord } from "@/lib/leads/lead-record";
 import { listRecentLeads } from "@/lib/leads/list-leads";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +32,8 @@ const COLUMNS: ReadonlyArray<[string, (lead: LeadRecord) => string | number | bo
   ["status", (lead) => lead.status],
   ["closed_by", (lead) => lead.closer_name],
   ["note", (lead) => lead.closer_note],
+  ["autopay", (lead) => autopayChoice(lead)],
+  ["customer_notes", (lead) => customerNotes(lead)],
   ["status_updated_at", (lead) => lead.status_updated_at],
   ["crm_sync", (lead) => lead.crm_sync_status],
   ["consent", (lead) => lead.consent_contact],
