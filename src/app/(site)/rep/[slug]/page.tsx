@@ -175,7 +175,7 @@ export default async function RepProfilePage({ params, searchParams }: RepProfil
               Get Connected Today
             </h2>
             <p className="text-muted-foreground">
-              Check your address below, pick the provider and speed you want, and a FiberFastUSA specialist calls within minutes with the best offer available.
+              Check your address below, pick the provider and speed you want, and a FiberFastUSA sales representative calls you with the best offer available.
             </p>
           </div>
 

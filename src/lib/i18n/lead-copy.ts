@@ -76,13 +76,12 @@ export interface LeadCopy {
     requestNumber: string;
     thanks: (firstName: string) => string;
     sentToCloser: string;
-    callSoon: (minutes: number, phone: string) => string;
+    callSoon: string;
     comingSoon: (isp: string) => string;
-    repNext: (minutes: number) => string;
+    repNext: string;
     nextTitle: string;
-    steps: (minutes: number) => readonly string[];
-    callNow: (phone: string) => string;
-    textInstead: string;
+    steps: readonly string[];
+        textInstead: string;
     textNoted: string;
     nextDoor: string;
     queuedTitle: string;
@@ -168,16 +167,15 @@ const EN: LeadCopy = {
     requestNumber: "Request number",
     thanks: (firstName) => `Thanks, ${firstName} — you're in the queue.`,
     sentToCloser: "Sent to the closing team.",
-    callSoon: (minutes, phone) => `A fiber specialist calls you within about ${minutes} minutes from ${phone}. Calls are recorded for quality.`,
+    callSoon: "A sales representative will call you. Calls are recorded for quality.",
     comingSoon: (isp) => `We'll call the day ${isp} Fiber goes live at this address. Keep this number handy.`,
-    repNext: (minutes) => `A closer calls the homeowner within about ${minutes} minutes on a recorded line. Tell them to expect the call.`,
+    repNext: "A sales representative will call the homeowner on a recorded line. Tell them to expect the call.",
     nextTitle: "What happens next",
-    steps: (minutes) => [
-      `Within ~${minutes} min a specialist calls you. Save our number so you recognize it.`,
+    steps: [
+      "A sales representative calls you.",
       "On the call they shop every provider at your address and read you the best promo and price.",
       "If you like it, they place the order and book your free installation. Nothing to pay online.",
     ],
-    callNow: (phone) => `Call us now: ${phone}`,
     textInstead: "Text me instead",
     textNoted: "Got it — we'll text you first.",
     nextDoor: "Next door",
@@ -264,16 +262,15 @@ const ES: LeadCopy = {
     requestNumber: "Número de solicitud",
     thanks: (firstName) => `Gracias, ${firstName}: ya está en la fila.`,
     sentToCloser: "Enviado al equipo de cierre.",
-    callSoon: (minutes, phone) => `Un especialista en fibra le llama en unos ${minutes} minutos desde el ${phone}. Las llamadas se graban por calidad.`,
+    callSoon: "Un representante de ventas le llamará. Las llamadas se graban por calidad.",
     comingSoon: (isp) => `Le llamaremos el día que la fibra de ${isp} se active en esta dirección. Guarde este número.`,
-    repNext: (minutes) => `Un cerrador llama al propietario en unos ${minutes} minutos por una línea grabada. Avísele que espere la llamada.`,
+    repNext: "Un representante de ventas llamará al propietario por una línea grabada. Avísele que espere la llamada.",
     nextTitle: "Qué sigue",
-    steps: (minutes) => [
-      `En unos ${minutes} min un especialista le llama. Guarde nuestro número para reconocerlo.`,
+    steps: [
+      "Un representante de ventas le llama.",
       "En la llamada revisa todos los proveedores en su dirección y le lee la mejor promoción y precio.",
       "Si le gusta, hace el pedido y agenda su instalación gratis. No se paga nada en línea.",
     ],
-    callNow: (phone) => `Llámenos ahora: ${phone}`,
     textInstead: "Prefiero mensaje de texto",
     textNoted: "Listo: le escribimos primero por texto.",
     nextDoor: "Siguiente casa",

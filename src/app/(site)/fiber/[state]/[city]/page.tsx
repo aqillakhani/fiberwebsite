@@ -6,7 +6,6 @@ import { CheckCircle2, Clock, PhoneCall } from "lucide-react";
 
 import { LanguageToggle } from "@/components/lead/language-toggle";
 import { LeadForm } from "@/components/lead/lead-form";
-import { CLOSER_SLA_MINUTES } from "@/components/lead/serviceability-copy";
 import { PROVIDERS } from "@/data/providers";
 import { COMPANY } from "@/lib/constants";
 import {
@@ -71,7 +70,7 @@ export default async function CityPage({ params }: CityPageProps) {
               ))}
               <li className="flex items-start gap-3">
                 <PhoneCall className="mt-0.5 size-5 shrink-0 text-fiber-sky" aria-hidden />
-                <span>A fiber specialist calls within ~{CLOSER_SLA_MINUTES} min and shops every provider at your address for the best promo.</span>
+                <span>A sales representative calls you and shops every provider at your address for the best promo.</span>
               </li>
             </ul>
             <p className="mt-6 text-xs text-blue-200/70">
@@ -189,7 +188,7 @@ function faq(location: Location, isVerified: boolean): { q: string; a: string }[
     },
     {
       q: "What happens after I check my address?",
-      a: `A fiber specialist calls you within about ${CLOSER_SLA_MINUTES} minutes from ${COMPANY.phone}, reads you the best offer, and if you like it places the order and books your installation. Nothing to pay online.`,
+      a: `A sales representative calls you, reads you the best offer, and if you like it places the order and books your installation. Nothing to pay online.`,
     },
   ];
 }

@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, CloudOff, MessageSquareText, PhoneCall, RotateCcw } from "lucide-react";
+import { CheckCircle2, CloudOff, MessageSquareText, RotateCcw } from "lucide-react";
 
 import { setContactPreference } from "@/actions/set-contact-preference";
 import type { LeadSubmitSuccess } from "@/actions/submit-lead";
 import { useLanguage } from "@/components/providers/language-provider";
-import { COMPANY } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { CLOSER_SLA_MINUTES, ispDisplayName } from "./serviceability-copy";
+import { ispDisplayName } from "./serviceability-copy";
 import type { LeadFormMode } from "./use-lead-form";
 
 interface LeadConfirmationProps {
@@ -24,7 +23,7 @@ export function LeadConfirmation({ mode, result, firstName, onNextDoor }: LeadCo
   const isRep = mode === "rep";
   const isComingSoon = result.serviceabilityStatus === "coming_soon";
   const isp = ispDisplayName(result.isp);
-  const detail = isComingSoon ? text.comingSoon(isp) : isRep ? text.repNext(CLOSER_SLA_MINUTES) : text.callSoon(CLOSER_SLA_MINUTES, COMPANY.phone);
+  const detail = isComingSoon ? text.comingSoon(isp) : isRep ? text.repNext : text.callSoon;
 
   if (result.queued) {
     return (
@@ -65,7 +64,7 @@ function NextDoorButton({ label, onClick }: { label: string; onClick: () => void
   );
 }
 
-/** What happens next, one-tap call, and a "text me instead" preference that closers see on the lead. */
+/** What happens next and a "text me instead" preference that closers see on the lead. */
 function HomeownerNextSteps({ leadId }: { leadId: string }) {
   const { copy } = useLanguage();
   const text = copy.done;
@@ -82,7 +81,7 @@ function HomeownerNextSteps({ leadId }: { leadId: string }) {
       <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
         <p className="mb-2 text-sm font-bold text-gray-900">{text.nextTitle}</p>
         <ol className="space-y-2 text-sm text-gray-700">
-          {text.steps(CLOSER_SLA_MINUTES).map((step, index) => (
+          {text.steps.map((step, index) => (
             <li key={step} className="flex gap-3">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-fiber-blue text-xs font-bold text-white">{index + 1}</span>
               <span>{step}</span>
@@ -90,13 +89,6 @@ function HomeownerNextSteps({ leadId }: { leadId: string }) {
           ))}
         </ol>
       </div>
-      <a
-        href={COMPANY.phoneHref}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-fiber-blue font-semibold text-white hover:bg-blue-800"
-      >
-        <PhoneCall className="size-4" aria-hidden />
-        {text.callNow(COMPANY.phone)}
-      </a>
       <button
         type="button"
         onClick={handleTextInstead}

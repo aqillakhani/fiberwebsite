@@ -2,10 +2,9 @@ import { PhoneCall, ShieldCheck, Timer } from "lucide-react";
 
 import { LeadForm } from "@/components/lead/lead-form";
 import { LanguageToggle } from "@/components/lead/language-toggle";
-import { CLOSER_SLA_MINUTES } from "@/components/lead/serviceability-copy";
 
 const PROOF_POINTS = [
-  { Icon: Timer, text: `A fiber specialist calls within ~${CLOSER_SLA_MINUTES} min` },
+  { Icon: Timer, text: "A sales representative calls you" },
   { Icon: ShieldCheck, text: "We work with almost every provider and shop them all for you" },
   { Icon: PhoneCall, text: "No payment or signature online. Everything is confirmed on your call." },
 ];

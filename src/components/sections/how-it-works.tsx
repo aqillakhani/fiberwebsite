@@ -79,8 +79,8 @@ export default function HowItWorksSection() {
     {
       number: 2,
       icon: <FileText className="w-6 h-6" />,
-      title: "Get a Call in Minutes",
-      description: "A fiber specialist calls on a recorded line, shops every provider at your address and reads you the best offer",
+      title: "Get a Call",
+      description: "A sales representative calls on a recorded line, shops every provider at your address and reads you the best offer",
     },
     {
       number: 3,

@@ -12,10 +12,10 @@ import FinalCTASection from "@/components/sections/final-cta"
 export const metadata: Metadata = {
   title: "FiberFastUSA | Is fiber live at your address?",
   description:
-    "Type your address and get a real answer about fiber internet at your home. A fiber specialist calls within minutes. No contracts, no data caps, free installation.",
+    "Type your address and get a real answer about fiber internet at your home. A sales representative calls you. No contracts, no data caps, free installation.",
   openGraph: {
     title: "FiberFastUSA | Is fiber live at your address?",
-    description: "Check your address for fiber internet and get a call from a specialist within minutes.",
+    description: "Check your address for fiber internet and get a call from a sales representative.",
   },
 }
 

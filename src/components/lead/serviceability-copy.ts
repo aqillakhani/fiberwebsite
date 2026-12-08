@@ -14,7 +14,6 @@ export interface ResultCopy {
   cta: string;
 }
 
-export const CLOSER_SLA_MINUTES = Number(process.env.NEXT_PUBLIC_CLOSER_SLA_MINUTES ?? 15);
 
 // Rep-mode wording stays English: it is the canvasser's screen, not the homeowner's.
 const REP_CTA = "Send to closer";

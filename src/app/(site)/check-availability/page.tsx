@@ -3,21 +3,20 @@ import { PhoneCall, ShieldCheck, Timer, Wifi } from "lucide-react";
 
 import { LeadForm } from "@/components/lead/lead-form";
 import { LanguageToggle } from "@/components/lead/language-toggle";
-import { CLOSER_SLA_MINUTES } from "@/components/lead/serviceability-copy";
 
 export const metadata: Metadata = {
   title: "Check Fiber Availability at Your Address | FiberFastUSA",
   description:
-    "Enter your address, pick the provider and speed you want, and a specialist calls within minutes with the best promo and price available at your home.",
+    "Enter your address, pick the provider and speed you want, and a sales representative calls you with the best promo and price available at your home.",
   alternates: { canonical: "/check-availability" },
   openGraph: {
     title: "Check Fiber Availability at Your Address",
-    description: "A real answer for your exact address, then a call from a specialist within minutes.",
+    description: "A real answer for your exact address, then a call from a sales representative.",
   },
 };
 
 const TRUST_SIGNALS = [
-  { Icon: Timer, label: `Specialist calls in ~${CLOSER_SLA_MINUTES} min` },
+  { Icon: Timer, label: "A sales representative calls you" },
   { Icon: ShieldCheck, label: "No contracts" },
   { Icon: Wifi, label: "No data caps" },
   { Icon: PhoneCall, label: "Nothing to pay online" },

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "FiberFastUSA | Is fiber live at your address?",
   description:
-    "Type your address and get a real answer about fiber internet at your home. No contracts, no data caps, free installation. A specialist calls you back within minutes.",
+    "Type your address and get a real answer about fiber internet at your home. No contracts, no data caps, free installation. A sales representative calls you.",
 };
 
 export default function RootLayout({
