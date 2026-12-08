@@ -148,8 +148,8 @@ export function useLeadForm({ source, initialAddress, consentTextVersion, formVa
     const isValid = await form.trigger();
     if (!isValid) {
       setSubmitError(describeInvalid(Object.keys(form.formState.errors)));
-      const firstVisible = VISIBLE_FIELDS.find((name) => name in form.formState.errors);
-      if (firstVisible) form.setFocus(firstVisible);
+      // Bring the first red message into view; on a phone it is usually far above the button.
+      requestAnimationFrame(() => document.querySelector(FIRST_ERROR_SELECTOR)?.scrollIntoView({ behavior: "smooth", block: "center" }));
       return;
     }
     setIsSubmitting(true);
@@ -287,10 +287,7 @@ function toLeadIsp(isp: string | null | undefined): LeadIsp | undefined {
 }
 
 const ADDRESS_FIELDS = ["serviceAddress", "city", "state", "zip"] as const;
-const VISIBLE_FIELDS = [
-  "ispDeclared", "preferredSpeed", "autopay", "firstName", "lastName", "phone", "email", "dateOfBirth", "referredBy", "notes",
-  "consentContact",
-] as const satisfies readonly (keyof LeadInput)[];
+const FIRST_ERROR_SELECTOR = '[data-lead-form] [role="alert"]';
 
 function isCompleteAddress(resolved: ResolvedAddress): boolean {
   return (
