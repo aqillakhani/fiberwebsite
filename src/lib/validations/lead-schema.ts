@@ -116,7 +116,7 @@ const leadFieldsSchema = z.object({
   consentTextVersion: z.string().min(1).max(40),
   source: z.string().trim().min(1).max(60),
   /** Honeypot — real users never fill it. */
-  website: z.string().max(0).optional(),
+  website: z.string().max(500).optional(),
 });
 
 /**

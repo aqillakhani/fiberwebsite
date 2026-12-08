@@ -37,6 +37,7 @@ export function ContactStep({ mode, variant, form, suggestedIsp, ctaLabel, isSub
 
   return (
     <form
+      data-lead-form
       className="space-y-5"
       onSubmit={(event) => {
         event.preventDefault();

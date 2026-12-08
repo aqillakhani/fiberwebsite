@@ -75,7 +75,13 @@ export function useLeadForm({ source, initialAddress, consentTextVersion, formVa
   });
 
   const acceptAddress = useCallback(
-    async (resolved: ResolvedAddress) => {
+    async (resolved: ResolvedAddress): Promise<boolean> => {
+      // An address without a city, state or ZIP would pass this step and then silently block the final
+      // submit (those fields are hidden there). Stop it here, where the person can still fix it.
+      if (!isCompleteAddress(resolved)) {
+        setAddressError(LEAD_COPY[readLanguageCookie()].address.unresolved);
+        return false;
+      }
       setAddress(resolved);
       form.setValue("serviceAddress", resolved.street);
       form.setValue("city", resolved.city);
@@ -92,6 +98,7 @@ export function useLeadForm({ source, initialAddress, consentTextVersion, formVa
       // The verdict picks the pitch. A confirmed no-fiber address goes to the cable/wireless branch
       // instead of being walked through the fiber form and handed to a rep as a fiber lead.
       setStep(routeForStatus(check?.status) === "alternative" ? "alternative" : "details");
+      return true;
     },
     [form]
   );
@@ -111,9 +118,11 @@ export function useLeadForm({ source, initialAddress, consentTextVersion, formVa
       setAddressError(null);
       setIsCheckingAddress(true);
       const suggestion = await lookupFirstSuggestion(typed);
-      const resolved = suggestion
+      const fromSuggestion = suggestion
         ? { ...suggestion, lat: toNumber(suggestion.lat), lon: toNumber(suggestion.lon), accuracy: "resolved" as const }
-        : parseTypedAddress(typed);
+        : null;
+      // A geocoder hit without a ZIP/city loses to the person's own typed text when that text is complete.
+      const resolved = fromSuggestion && isCompleteAddress(fromSuggestion) ? fromSuggestion : (parseTypedAddress(typed) ?? fromSuggestion);
       if (!resolved) {
         setAddressError(LEAD_COPY[readLanguageCookie()].address.unresolved);
         setIsCheckingAddress(false);
@@ -137,7 +146,12 @@ export function useLeadForm({ source, initialAddress, consentTextVersion, formVa
     form.setValue("consentTextVersion", consentTextVersion);
     form.setValue("formVariant", formVariant);
     const isValid = await form.trigger();
-    if (!isValid) return;
+    if (!isValid) {
+      setSubmitError(describeInvalid(Object.keys(form.formState.errors)));
+      const firstVisible = VISIBLE_FIELDS.find((name) => name in form.formState.errors);
+      if (firstVisible) form.setFocus(firstVisible);
+      return;
+    }
     setIsSubmitting(true);
     const outcome = await submitOrQueue(toLeadSubmission(form.getValues(), formVariant), serviceability);
     setIsSubmitting(false);
@@ -270,4 +284,26 @@ function toNumber(raw: string): number | undefined {
 /** Map ISP ids match the form's provider ids; anything else is not pre-selected (the homeowner picks). */
 function toLeadIsp(isp: string | null | undefined): LeadIsp | undefined {
   return isp && (LEAD_ISPS as readonly string[]).includes(isp) ? (isp as LeadIsp) : undefined;
+}
+
+const ADDRESS_FIELDS = ["serviceAddress", "city", "state", "zip"] as const;
+const VISIBLE_FIELDS = [
+  "ispDeclared", "preferredSpeed", "autopay", "firstName", "lastName", "phone", "email", "dateOfBirth", "referredBy", "notes",
+  "consentContact",
+] as const satisfies readonly (keyof LeadInput)[];
+
+function isCompleteAddress(resolved: ResolvedAddress): boolean {
+  return (
+    resolved.street.trim().length >= 5 &&
+    resolved.city.trim().length >= 2 &&
+    resolved.state.trim().length === 2 &&
+    /^\d{5}(?:-\d{4})?$/.test(resolved.zip.trim())
+  );
+}
+
+/** One visible sentence for a blocked submit, so the button never just "does nothing". */
+function describeInvalid(fields: readonly string[]): string {
+  const copy = LEAD_COPY[readLanguageCookie()].contact;
+  if (fields.some((name) => (ADDRESS_FIELDS as readonly string[]).includes(name))) return copy.addressIncomplete;
+  return copy.fixFields;
 }

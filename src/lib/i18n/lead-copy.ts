@@ -71,6 +71,8 @@ export interface LeadCopy {
     fullFormLink: string;
     shortFormLink: string;
     sending: string;
+    addressIncomplete: string;
+    fixFields: string;
   };
   done: {
     requestNumber: string;
@@ -162,6 +164,8 @@ const EN: LeadCopy = {
     fullFormLink: "Sales rep? Use the full form",
     shortFormLink: "Homeowner? Use the short form",
     sending: "Sending…",
+    addressIncomplete: "The address is missing its city, state or ZIP. Tap Change address and pick the full address from the list.",
+    fixFields: "Please fix the fields marked in red above, then submit again.",
   },
   done: {
     requestNumber: "Request number",
@@ -257,6 +261,8 @@ const ES: LeadCopy = {
     fullFormLink: "¿Es representante de ventas? Use el formulario completo",
     shortFormLink: "¿Es propietario? Use el formulario corto",
     sending: "Enviando…",
+    addressIncomplete: "A la dirección le falta la ciudad, el estado o el código postal. Toque Cambiar dirección y elija la dirección completa de la lista.",
+    fixFields: "Corrija los campos marcados en rojo arriba y envíe de nuevo.",
   },
   done: {
     requestNumber: "Número de solicitud",

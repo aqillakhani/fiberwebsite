@@ -11,6 +11,15 @@ import { cn } from "@/lib/utils"
 const FORM_PAGES = ["/check-availability", "/rep/"]
 const SHOW_AFTER_SCROLL_PX = 300
 const MIN_ADDRESS_LENGTH = 8
+// A lead form's details step anywhere on screen (e.g. the homepage hero form) must never sit under this bar.
+const LEAD_FORM_SELECTOR = "[data-lead-form]"
+
+function isLeadFormOnScreen(): boolean {
+  return Array.from(document.querySelectorAll(LEAD_FORM_SELECTOR)).some((element) => {
+    const rect = element.getBoundingClientRect()
+    return rect.bottom > 0 && rect.top < window.innerHeight
+  })
+}
 
 /**
  * Mobile-only sticky bar that takes the address right there, then lands on /check-availability with the
@@ -26,9 +35,13 @@ export function MobileStickyCtA() {
   const canSubmit = address.trim().length >= MIN_ADDRESS_LENGTH
 
   useEffect(() => {
-    const handleScroll = () => setIsVisible(window.scrollY > SHOW_AFTER_SCROLL_PX)
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+    const handleScroll = () => setIsVisible(window.scrollY > SHOW_AFTER_SCROLL_PX && !isLeadFormOnScreen())
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    window.addEventListener("resize", handleScroll)
+    return () => {
+      window.removeEventListener("scroll", handleScroll)
+      window.removeEventListener("resize", handleScroll)
+    }
   }, [])
 
   if (isFormPage) return null
